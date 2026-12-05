@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# env — never commit keys
+.env.local
+.env*.local
+
+# gate B test photos
+gate-b/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
