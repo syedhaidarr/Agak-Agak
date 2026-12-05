@@ -27,6 +27,11 @@ export function RequestScreen({
     setIdentity(loadIdentity());
   }, []);
 
+  function switchRole() {
+    window.localStorage.removeItem("agak-agak-identity-v1");
+    setIdentity(null);
+  }
+
   if (identity === undefined) {
     return (
       <main className="page">
@@ -55,7 +60,8 @@ export function RequestScreen({
   }
 
   const isMak = identity.role === "mak";
-  const link = `${appUrl}/f/${code}/r/${recipe.id}`;
+  const origin = appUrl || (typeof window !== "undefined" ? window.location.origin : "");
+  const link = `${origin}/f/${code}/r/${recipe.id}`;
   const shareMessage = `Anak nak belajar: ${recipe.title}. Jawab guna suara kat sini: ${link}`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
 
@@ -70,6 +76,24 @@ export function RequestScreen({
           ← Buku
         </a>
         <Wordmark small />
+        <button
+          type="button"
+          onClick={switchRole}
+          className="muted"
+          style={{
+            marginLeft: "auto",
+            background: "none",
+            border: 0,
+            padding: "6px 2px",
+            minHeight: 44,
+            cursor: "pointer",
+            font: "inherit",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+          }}
+        >
+          Bukan {identity.role === "mak" ? "Mak" : "anak"}? Tukar
+        </button>
       </header>
       <hr className="rule rule--strong" />
 

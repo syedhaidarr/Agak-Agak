@@ -48,6 +48,11 @@ export function FamilyBook({
 
   const waiting = recipes.filter((r) => r.status === "asked");
 
+  function switchRole() {
+    window.localStorage.removeItem("agak-agak-identity-v1");
+    setIdentity(null);
+  }
+
   return (
     <main className="page">
       <header style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
@@ -55,6 +60,23 @@ export function FamilyBook({
         <p className="muted" style={{ margin: 0, flex: 1 }}>
           {identity.role === "mak" ? `Selamat datang, ${identity.nickname}` : `Hai, ${identity.nickname}`}
         </p>
+        <button
+          type="button"
+          onClick={switchRole}
+          className="muted"
+          style={{
+            background: "none",
+            border: 0,
+            padding: "6px 2px",
+            minHeight: 44,
+            cursor: "pointer",
+            font: "inherit",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+          }}
+        >
+          Bukan {identity.role === "mak" ? "Mak" : "anak"}? Tukar
+        </button>
       </header>
 
       <hr className="rule rule--strong" />
@@ -84,10 +106,11 @@ export function FamilyBook({
             code={code}
             nickname={identity.nickname}
             onCreated={(recipeId, title) => {
-              const url = `${requestLink}/f/${code}/r/${recipeId}`;
+              const origin = requestLink || window.location.origin;
+              const url = `${origin}/f/${code}/r/${recipeId}`;
               const message = `Mak, macam mana masak ${title}? Boleh jawab guna suara kat sini: ${url}`;
               window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
-              window.location.href = url;
+              window.location.href = `/f/${code}/r/${recipeId}`;
             }}
           />
         </section>

@@ -44,3 +44,11 @@ All code written with ILMUcode — see `TOOLS.md`.
 ## Tests
 
 `npm test` — pure-function unit tests (`tests/`), no network.
+
+## Dev-only mock (no database)
+
+To walk the UI without Supabase: `AGAK_DEV_MOCK=1 npm run dev`, then open
+`/f/testcode123`. An in-memory mock (`src/lib/mock-db.ts`) serves two seeded recipes
+(a long dish name and an answered one) and accepts uploads at `/mock-upload/*`.
+It is disabled automatically whenever `NODE_ENV=production`, and real Supabase
+environment variables always take precedence. Never enabled on Vercel.

@@ -21,7 +21,7 @@ export interface Recipe {
 export interface Clip {
   id: string;
   recipe_id: string;
-  audio_path: string;
+  audio_path: string | null;
   mime: string;
   seconds: number | null;
   transcript: string | null;

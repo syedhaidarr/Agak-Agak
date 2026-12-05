@@ -12,6 +12,7 @@ export interface BookResult {
 }
 
 // Server-side read used by the family and request pages.
+// (mtime bump)
 export async function loadBook(code: string): Promise<BookResult> {
   if (!supabaseConfigured()) {
     return { family: null, recipes: [], configured: false };
