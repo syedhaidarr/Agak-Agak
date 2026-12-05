@@ -1,18 +1,12 @@
-# dependencies
+# root keeps no build output; the app lives in frontend/
 node_modules/
-
-# next.js
-.next/
-out/
 
 # env — never commit keys
 .env.local
 .env*.local
 
-# gate B test photos
+# gate B test photos (see docs/PROMPTS.md)
 gate-b/
 
 # misc
 .DS_Store
-*.pem
-npm-debug.log*
