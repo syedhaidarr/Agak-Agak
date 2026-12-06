@@ -15,4 +15,5 @@ gate-b/
 # misc
 .DS_Store
 *.pem
+tsconfig.tsbuildinfo
 npm-debug.log*
