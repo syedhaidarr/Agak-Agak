@@ -221,22 +221,27 @@ export function ClipRecorder({
         </div>
       ) : (
         <div>
-          <p
-            className="quote-serif"
-            style={{ margin: "0 0 16px", color: "var(--ink)" }}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 12,
+            }}
           >
-            Cakap macam terang dekat telefon. Pendek pun tak apa.
-          </p>
+            <strong style={{ fontSize: 16 }}>Jawab dengan suara</strong>
+            <span className="muted" style={{ fontSize: 13, whiteSpace: "nowrap" }}>
+              Maks 2 minit
+            </span>
+          </div>
           <button
             type="button"
             className="btn btn--primary btn--hero btn--block"
             onClick={start}
           >
-            <MicIcon width={22} height={22} /> Rakam Suara Mak
+            <MicIcon width={22} height={22} /> Rakam Suara
           </button>
-          <p className="muted" style={{ margin: "8px 0 0" }}>
-            Maks 2 minit
-          </p>
         </div>
       )}
 

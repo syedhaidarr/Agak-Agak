@@ -8,9 +8,8 @@ export default function NotFound() {
         <Wordmark />
         <p
           style={{
-            fontFamily: "var(--font-display), Georgia, serif",
-            fontSize: 20,
-            fontWeight: 600,
+            fontSize: 17,
+            fontWeight: 700,
             margin: "14px 0 4px",
           }}
         >

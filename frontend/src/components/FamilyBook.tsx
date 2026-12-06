@@ -69,9 +69,8 @@ export function FamilyBook({
           </p>
           <h2
             style={{
-              fontFamily: "var(--font-display), Georgia, serif",
-              fontWeight: 600,
-              fontSize: "clamp(1.5rem, 5vw, 2rem)",
+              fontWeight: 800,
+              fontSize: "clamp(1.35rem, 5vw, 1.8rem)",
               letterSpacing: "-0.02em",
               margin: 0,
             }}
@@ -140,9 +139,8 @@ export function FamilyBook({
             <div className="card center" style={{ padding: "28px 20px" }}>
               <p
                 style={{
-                  fontFamily: "var(--font-display), Georgia, serif",
-                  fontSize: 20,
-                  fontWeight: 600,
+                  fontSize: 17,
+                  fontWeight: 700,
                   margin: "0 0 6px",
                 }}
               >

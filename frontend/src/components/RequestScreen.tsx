@@ -147,32 +147,47 @@ export function RequestScreen({
           null
         ) : (
           <section aria-label="Menunggu jawapan" className="note note--waiting rise-d2">
-            <span
+            <div
               style={{
-                width: 40,
-                height: 40,
-                borderRadius: 999,
-                background: "#fff",
-                display: "inline-flex",
+                display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                color: "var(--kunyit)",
-                flexShrink: 0,
+                gap: 10,
+                width: "100%",
+                marginBottom: 12,
               }}
-              aria-hidden="true"
             >
-              <BookIcon width={20} height={20} />
-            </span>
-            <span style={{ flex: 1, minWidth: 160 }}>
-              <strong style={{ display: "block" }}>Menunggu suara Mak</strong>
-              <span style={{ fontSize: 13.5, color: "#7a5212" }}>
-                Hantar pautan ini kepada Mak di WhatsApp.
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 999,
+                  background: "#fff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "var(--kunyit)",
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              >
+                <BookIcon width={18} height={18} />
               </span>
-            </span>
-            <a className="btn btn--pandan" href={whatsappHref} target="_blank" rel="noreferrer">
+              <strong style={{ fontSize: 16 }}>Menunggu suara Mak</strong>
+            </div>
+            <a
+              className="btn btn--pandan btn--block"
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+            >
               <WhatsAppIcon width={18} height={18} /> Hantar ke WhatsApp Mak
             </a>
-            <button type="button" className="btn btn--ghost" onClick={copyLink}>
+            <button
+              type="button"
+              className="btn btn--ghost btn--block"
+              onClick={copyLink}
+              style={{ marginTop: 6 }}
+            >
               {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
               {copied ? "Disalin!" : "Salin pautan"}
             </button>
