@@ -3,17 +3,23 @@ import { Wordmark } from "@/components/Wordmark";
 // a wrong family code or request id shows nothing but this quiet page.
 export default function NotFound() {
   return (
-    <main className="page">
-      <header style={{ textAlign: "center", padding: "12px 0 20px" }}>
+    <main className="page page--narrow" style={{ paddingTop: 64 }}>
+      <div className="card center rise">
         <Wordmark />
-      </header>
-      <hr className="rule" />
-      <p className="rise" style={{ fontSize: 22, fontWeight: 600, textAlign: "center" }}>
-        tiada buku di sini
-      </p>
-      <p className="muted" style={{ textAlign: "center" }}>
-        semak pautan
-      </p>
+        <p
+          style={{
+            fontFamily: "var(--font-display), Georgia, serif",
+            fontSize: 20,
+            fontWeight: 600,
+            margin: "14px 0 4px",
+          }}
+        >
+          Tiada buku di sini.
+        </p>
+        <p className="muted" style={{ margin: 0 }}>
+          Semak semula pautan yang diberikan.
+        </p>
+      </div>
     </main>
   );
 }

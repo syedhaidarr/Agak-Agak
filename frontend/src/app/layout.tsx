@@ -1,9 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "agak-agak",
-  description: "mum's recipe, in mum's words. agak-agak keeps her agak-agak instead of guessing it.",
+  title: "Agak·Agak",
+  description:
+    "Mum's recipe, in Mum's words. Agak-Agak keeps her agak-agak instead of guessing it.",
 };
 
 export const viewport: Viewport = {
@@ -14,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ms">
+    <html lang="ms" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body>{children}</body>
     </html>
   );

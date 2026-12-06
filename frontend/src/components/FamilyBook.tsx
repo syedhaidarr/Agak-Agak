@@ -5,11 +5,10 @@ import { loadIdentity, type Identity } from "@/lib/identity";
 import { RoleGate } from "./RoleGate";
 import { AskForm } from "./AskForm";
 import { Wordmark } from "./Wordmark";
+import { AppBar } from "./AppBar";
+import { ChevronRightIcon, MicIcon, CheckIcon } from "./Icons";
 import type { RecipeWithClips } from "@/lib/queries";
-
-function statusLabel(recipe: RecipeWithClips): string {
-  return recipe.status === "answered" ? "dah dijawab" : "menunggu mak";
-}
+import { formatDistanceToNow } from "@/lib/time";
 
 export function FamilyBook({
   code,
@@ -29,23 +28,24 @@ export function FamilyBook({
   if (identity === undefined) {
     return (
       <main className="page">
-        <p className="muted pulse">buka buku…</p>
+        <p className="muted center" style={{ padding: "40px 0" }}>
+          Buka buku…
+        </p>
       </main>
     );
   }
 
   if (identity === null) {
     return (
-      <main className="page">
-        <header style={{ textAlign: "center", padding: "12px 0 20px" }}>
-          <Wordmark />
-        </header>
+      <main className="page page--narrow" style={{ paddingTop: 48 }}>
         <RoleGate onReady={setIdentity} />
       </main>
     );
   }
 
+  const isMak = identity.role === "mak";
   const waiting = recipes.filter((r) => r.status === "asked");
+  const answered = recipes.length - waiting.length;
 
   function switchRole() {
     window.localStorage.removeItem("agak-agak-identity-v1");
@@ -53,110 +53,162 @@ export function FamilyBook({
   }
 
   return (
-    <main className="page">
-      <header style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-        <Wordmark small />
-        <p className="muted" style={{ margin: 0, flex: 1 }}>
-          {identity.nickname}
-        </p>
-        <button
-          type="button"
-          onClick={switchRole}
-          className="muted"
-          style={{
-            background: "none",
-            border: 0,
-            padding: "6px 2px",
-            minHeight: 44,
-            cursor: "pointer",
-            font: "inherit",
-            textDecoration: "underline",
-            textUnderlineOffset: 3,
-          }}
-        >
-          tukar
-        </button>
-      </header>
-
-      <hr className="rule rule--strong" />
-
-      {identity.role === "mak" ? (
-        <section aria-labelledby="waiting-heading" className="rise" style={{ marginBottom: 24 }}>
-          <h2 id="waiting-heading" className="small-caps">
-            menunggu mak
-          </h2>
-          {waiting.length === 0 ? (
-            <p className="muted">tiada soalan</p>
-          ) : (
-            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {waiting.map((recipe) => (
-                <li key={recipe.id} style={{ marginBottom: 12 }}>
-                  <a className="btn btn--primary" href={`/f/${code}/r/${recipe.id}`}>
-                    jawab: {recipe.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : (
-        <section aria-labelledby="ask-heading" className="rise" style={{ marginBottom: 24 }}>
-          <AskForm
-            code={code}
-            nickname={identity.nickname}
-            onCreated={(recipeId, title) => {
-              const origin = requestLink || window.location.origin;
-              const url = `${origin}/f/${code}/r/${recipeId}`;
-              const message = `mak, macam mana masak ${title}? jawab guna suara kat sini: ${url}`;
-              window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
-              window.location.href = `/f/${code}/r/${recipeId}`;
+    <>
+      <AppBar
+        code={code}
+        back={false}
+        nickname={identity.nickname}
+        role={identity.role}
+        onSwitchRole={switchRole}
+      />
+      <main className="page">
+        {/* editorial header */}
+        <div className="rise" style={{ padding: "18px 0 16px" }}>
+          <p className="eyebrow" style={{ margin: "0 0 6px" }}>
+            Buku Resepi Keluarga
+          </p>
+          <h2
+            style={{
+              fontFamily: "var(--font-display), Georgia, serif",
+              fontWeight: 600,
+              fontSize: "clamp(1.5rem, 5vw, 2rem)",
+              letterSpacing: "-0.02em",
+              margin: 0,
             }}
-          />
-        </section>
-      )}
+          >
+            Suara Mak, resepi keluarga.
+          </h2>
+          <p className="muted" style={{ margin: "6px 0 0" }}>
+            {recipes.length} resepi
+            {waiting.length > 0 ? ` · ${waiting.length} menunggu Mak` : ""}
+            {answered > 0 ? ` · ${answered} dah dijawab` : ""}
+          </p>
+        </div>
 
-      <hr className="rule" />
-
-      <section aria-labelledby="contents-heading" className="rise-d1">
-        <h2 id="contents-heading" className="small-caps">
-          isi buku
-        </h2>
-        {recipes.length === 0 ? (
-          <div className="empty-book" style={{ textAlign: "center", padding: "28px 0" }}>
-            <p style={{ fontSize: 21, fontWeight: 600, margin: "0 0 8px" }}>
-              buku ni kosong
-            </p>
-            {identity.role === "anak" ? (
-              <p className="muted">tanya mak satu lauk di atas</p>
-            ) : (
-              <p className="muted">bila anak tanya, soalannya muncul di sini</p>
-            )}
-          </div>
-        ) : (
-          <ul className="contents">
-            {recipes.map((recipe) => (
-              <li key={recipe.id}>
+        {/* one primary action at the top */}
+        {isMak && waiting.length > 0 ? (
+          <section aria-labelledby="waiting-heading" className="rise-d1" style={{ marginBottom: 20 }}>
+            <h3 id="waiting-heading" className="section-label">
+              Menunggu Jawapan Mak
+            </h3>
+            <div style={{ display: "grid", gap: 10 }}>
+              {waiting.map((recipe) => (
                 <a
-                  className="contents__row"
+                  key={recipe.id}
+                  className="recipe-card"
                   href={`/f/${code}/r/${recipe.id}`}
-                  style={{ textDecoration: "none", display: "flex" }}
                 >
-                  <span className="contents__name">{recipe.title}</span>
-                  <span className={`contents__status status--${recipe.status}`}>
-                    <span className="status-dot" aria-hidden="true" />
-                    {statusLabel(recipe)}
+                    <span className="choice__icon choice__icon--mak">
+                    <MicIcon width={22} height={22} />
+                  </span>
+                  <span className="recipe-card__body">
+                    <span className="recipe-card__title" style={{ display: "block" }}>
+                      {recipe.title}
+                    </span>
+                    <span className="recipe-card__meta">
+                      <span className="pill pill--waiting">Jawab sekarang</span>
+                    </span>
+                  </span>
+                  <span className="recipe-card__chevron">
+                    <ChevronRightIcon width={20} height={20} />
                   </span>
                 </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {recipes.length > 0 ? (
-          <p className="muted" style={{ textAlign: "right", marginTop: 8 }}>
-            {recipes.filter((r) => r.status === "answered").length} dijawab · {waiting.length} menunggu
-          </p>
+              ))}
+            </div>
+          </section>
         ) : null}
-      </section>
-    </main>
+
+        {!isMak ? (
+          <section className="rise-d1" style={{ marginBottom: 24 }}>
+            <AskForm
+              code={code}
+              nickname={identity.nickname}
+              onCreated={(recipeId) => {
+                // straight to the request screen; the share card is waiting there.
+                window.location.href = `/f/${code}/r/${recipeId}`;
+              }}
+            />
+          </section>
+        ) : null}
+
+        {/* recipe index cards */}
+        <section aria-labelledby="contents-heading" className="rise-d2">
+          <h3 id="contents-heading" className="section-label">
+            Isi Buku
+          </h3>
+          {recipes.length === 0 ? (
+            <div className="card center" style={{ padding: "28px 20px" }}>
+              <p
+                style={{
+                  fontFamily: "var(--font-display), Georgia, serif",
+                  fontSize: 20,
+                  fontWeight: 600,
+                  margin: "0 0 6px",
+                }}
+              >
+                Buku ni kosong lagi.
+              </p>
+              {isMak ? (
+                <p className="muted" style={{ margin: 0 }}>
+                  Bila anak tanya, soalannya muncul di sini untuk Mak jawab.
+                </p>
+              ) : (
+                <p className="muted" style={{ margin: 0 }}>
+                  Tanya Mak satu lauk di atas — buku ini akan diisi.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: "grid", gap: 10 }}>
+              {recipes.map((recipe) => {
+                const clipCount = recipe.clips.filter((c) => c.status === "uploaded").length;
+                return (
+                  <a
+                    key={recipe.id}
+                    className="recipe-card"
+                    href={`/f/${code}/r/${recipe.id}`}
+                  >
+                    <span className="recipe-card__body">
+                      <span className="recipe-card__title" style={{ display: "block" }}>
+                        {recipe.title}
+                      </span>
+                      <span className="recipe-card__meta">
+                        {recipe.asked_by ? <span>{recipe.asked_by}</span> : null}
+                        <span aria-hidden="true">·</span>
+                        <span>{formatDistanceToNow(recipe.created_at)}</span>
+                        {clipCount > 0 ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {clipCount} klip suara
+                            </span>
+                          </>
+                        ) : null}
+                        <span style={{ marginTop: 6, display: "inline-flex" }}>
+                          {recipe.status === "answered" ? (
+                            <span className="pill pill--answered">
+                              <CheckIcon width={12} height={12} />
+                              Mak dah jawab
+                            </span>
+                          ) : (
+                            <span className="pill pill--waiting">
+                              <span className="stepper__dot" style={{ background: "var(--kunyit)" }} aria-hidden="true" />
+                              Menunggu Mak
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="recipe-card__chevron">
+                      <ChevronRightIcon width={20} height={20} />
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

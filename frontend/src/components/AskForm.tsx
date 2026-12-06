@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SendIcon } from "./Icons";
 
 // the child's one-line request: "mak, sambal tumis tu macam mana?"
 export function AskForm({
@@ -20,7 +21,7 @@ export function AskForm({
   async function submit() {
     const title = dish.trim();
     if (!title) {
-      setError("tulis satu lauk");
+      setError("Tulis satu lauk nak ditanya.");
       return;
     }
     setBusy(true);
@@ -33,55 +34,62 @@ export function AskForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "tak dapat simpan");
+        setError(data.error ?? "Tak dapat simpan soalan.");
         return;
       }
       onCreated(data.recipe.id, data.recipe.title);
     } catch {
-      setError("tiada sambungan");
+      setError("Tiada sambungan. Cuba lagi.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="panel rise">
-      <p className="small-caps" style={{ margin: "0 0 6px" }}>
-        tanya mak
+    <div className="card rise">
+      <p className="eyebrow" style={{ margin: "0 0 12px" }}>
+        Tanya Mak
       </p>
       <label className="field" htmlFor="dish">
-        <span className="field__label">mak, macam mana masak…</span>
+        <span className="field__label">Nak belajar masak apa?</span>
         <input
           id="dish"
-          className="field__input"
+          className="field__input field__input--serif"
           value={dish}
           onChange={(e) => {
             setDish(e.target.value);
             setError("");
           }}
-          placeholder="sambal tumis"
+          placeholder="Sambal tumis udang kering"
           maxLength={120}
         />
       </label>
       <label className="field" htmlFor="note">
-        <span className="field__label">nota</span>
+        <span className="field__label">
+          Nota kecil untuk Mak <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>(pilihan)</span>
+        </span>
         <textarea
           id="note"
           className="field__input"
           rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="yang macam raya lepas tu"
+          placeholder="yang macam raya lepas tu, banyak sikit cili"
           maxLength={280}
         />
       </label>
       {error ? (
-        <p className="error-note pop" style={{ marginTop: 0 }}>
+        <p className="note note--error pop" style={{ marginBottom: 12, padding: "10px 14px" }}>
           {error}
         </p>
       ) : null}
-      <button type="button" className="btn btn--primary btn--block" onClick={submit} disabled={busy}>
-        {busy ? "hantar…" : "hantar pada mak"}
+      <button
+        type="button"
+        className="btn btn--primary btn--hero btn--block"
+        onClick={submit}
+        disabled={busy}
+      >
+        {busy ? "Menghantar…" : (<><SendIcon width={19} height={19} /> Tanya Mak</>)}
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MicIcon, StopIcon, UploadIcon, CheckIcon } from "./Icons";
 
 const MAX_SECONDS = 120;
 
@@ -8,6 +9,13 @@ type Phase = "idle" | "recording" | "uploading" | "saved" | "error";
 
 export interface SavedClip {
   clipId: string;
+  seconds: number;
+}
+
+function clock(total: number): string {
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
 export function ClipRecorder({
@@ -48,7 +56,7 @@ export function ClipRecorder({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "muat naik gagal");
+        setError(data.error ?? "Muat naik gagal.");
         setPhase("error");
         return;
       }
@@ -61,7 +69,7 @@ export function ClipRecorder({
         body: blob,
       });
       if (!put.ok) {
-        setError(`muat naik gagal (${put.status})`);
+        setError(`Muat naik gagal (${put.status}). Cuba rakam semula.`);
         setPhase("error");
         return;
       }
@@ -72,14 +80,14 @@ export function ClipRecorder({
         body: JSON.stringify({ clip_id: data.clipId }),
       });
       if (!done.ok) {
-        setError("tersimpan tetapi tak lengkap");
+        setError("Klip tersimpan, tapi statusnya tak dikemas kini.");
         setPhase("error");
         return;
       }
       setPhase("saved");
-      onSaved({ clipId: data.clipId });
+      onSaved({ clipId: data.clipId, seconds });
     } catch {
-      setError("tiada sambungan");
+      setError("Tiada sambungan. Cuba rakam semula.");
       setPhase("error");
     }
   }
@@ -87,7 +95,7 @@ export function ClipRecorder({
   async function start() {
     setError("");
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("pelayar tak sokong rakaman");
+      setError("Pelayar ini tak sokong rakaman suara — muat naik nota suara di bawah.");
       setPhase("error");
       return;
     }
@@ -109,7 +117,7 @@ export function ClipRecorder({
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
         if (blob.size === 0) {
-          setError("rakaman kosong");
+          setError("Rakaman kosong. Cuba lagi.");
           setPhase("error");
           return;
         }
@@ -132,11 +140,11 @@ export function ClipRecorder({
     } catch (err) {
       const name = (err as DOMException)?.name ?? "";
       if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") {
-        setError("mikrofon ditolak — benarkan dalam tetapan pelayar, atau muat naik nota suara di bawah");
+        setError("Mikrofon ditolak — benarkan dalam tetapan pelayar, atau muat naik nota suara di bawah.");
       } else if (name === "NotFoundError") {
-        setError("tiada mikrofon — muat naik nota suara di bawah");
+        setError("Tiada mikrofon — muat naik nota suara di bawah.");
       } else {
-        setError("tak dapat mula merakam — muat naik nota suara di bawah");
+        setError("Tak dapat mula merakam — muat naik nota suara di bawah.");
       }
       setPhase("error");
     }
@@ -164,68 +172,85 @@ export function ClipRecorder({
     void upload(file, 0);
   }
 
-  const minutes = String(Math.floor(elapsed / 60));
-  const seconds = String(elapsed % 60).padStart(2, "0");
+  const remaining = Math.max(0, MAX_SECONDS - elapsed);
 
   return (
-    <div className="panel rise" style={{ textAlign: "center" }}>
+    <div className={`studio${phase === "recording" ? " studio--live" : ""} rise`}>
       {phase === "recording" ? (
-        <div aria-live="polite" className="pop">
-          <p
-            className="pulse"
-            style={{
-              fontSize: 44,
-              fontWeight: 700,
-              margin: "8px 0 12px",
-              fontVariantNumeric: "tabular-nums",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {minutes}:{seconds}
+        <div aria-live="polite">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <span className="live-dot" aria-hidden="true" />
+            <span className="eyebrow" style={{ color: "var(--sambal-deep)" }}>Merakam</span>
+          </div>
+          <p className="timer">
+            {clock(elapsed)} <small>/ {clock(MAX_SECONDS)}</small>
           </p>
-          <button type="button" className="btn btn--primary btn--block" onClick={stop}>
-            berhenti
+          <div className="level-bars" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <span
+                key={i}
+                style={{
+                  height: `${8 + ((i * 7) % 18)}px`,
+                  animationDelay: `${i * 110}ms`,
+                }}
+              />
+            ))}
+          </div>
+          <button type="button" className="btn btn--primary btn--hero btn--block" onClick={stop}>
+            <StopIcon width={18} height={18} /> Berhenti &amp; Simpan
           </button>
-          <p className="muted" style={{ marginTop: 8, marginBottom: 0 }}>
-            telefon terkunci akan hentikan rakaman
+          <p className="muted" style={{ margin: "10px 0 0" }}>
+            {remaining > 0 ? `Berhenti sendiri dalam ${Math.ceil(remaining / 60)} minit` : "Berhenti…"}
+            {" · "}telefon terkunci akan hentikan rakaman
           </p>
         </div>
       ) : phase === "uploading" ? (
-        <p aria-live="polite" className="pulse" style={{ margin: "24px 0", fontWeight: 700, fontSize: 18 }}>
-          simpan…
-        </p>
+        <div aria-live="polite" className="center" style={{ padding: "22px 0" }}>
+          <span className="live-dot" style={{ display: "inline-block" }} aria-hidden="true" />
+          <p style={{ fontWeight: 700, margin: "10px 0 0" }}>Menyimpan rakaman…</p>
+        </div>
       ) : phase === "saved" ? (
-        <p aria-live="polite" className="pop" style={{ margin: "24px 0", fontWeight: 700, fontSize: 18, color: "var(--pandan)" }}>
-          ✔ tersimpan
-        </p>
-      ) : (
-        <>
-          <button
-            type="button"
-            className="btn btn--primary btn--block"
-            onClick={start}
-            style={{ fontSize: 21, padding: "18px 24px" }}
-          >
-            <span aria-hidden="true" className={error ? "" : "pulse"} style={{ fontSize: 12 }}>
-              ●
-            </span>{" "}
-            rakam
+        <div aria-live="polite">
+          <p className="note note--saved pop" style={{ marginBottom: 14 }}>
+            <CheckIcon width={18} height={18} />
+            Disimpan! Boleh dengar di bawah.
+          </p>
+          <button type="button" className="btn btn--quiet btn--block" onClick={start}>
+            <MicIcon width={18} height={18} /> Rakam klip lagi
           </button>
-          <p className="muted" style={{ margin: "10px 0 0" }}>maks 2 minit</p>
-        </>
-      )}
-
-      {phase === "idle" || phase === "error" ? (
-        <>
-          <p className="muted" style={{ margin: "14px 0 8px" }}>
-            atau
+        </div>
+      ) : (
+        <div>
+          <p
+            className="quote-serif"
+            style={{ margin: "0 0 16px", color: "var(--ink)" }}
+          >
+            Cakap macam terang dekat telefon. Pendek pun tak apa.
           </p>
           <button
             type="button"
-            className="btn btn--quiet btn--block"
+            className="btn btn--primary btn--hero btn--block"
+            onClick={start}
+          >
+            <MicIcon width={22} height={22} /> Rakam Suara Mak
+          </button>
+          <p className="muted" style={{ margin: "8px 0 0" }}>
+            Maks 2 minit
+          </p>
+        </div>
+      )}
+
+      {/* quiet secondary action — never competes with the record button */}
+      {(phase === "idle" || phase === "error" || phase === "saved") && (
+        <>
+          <hr className="divider" style={{ margin: "14px 0 6px" }} />
+          <button
+            type="button"
+            className="btn btn--ghost btn--block"
             onClick={() => fileRef.current?.click()}
           >
-            muat naik nota suara
+            <UploadIcon width={17} height={17} />
+            Atau muat naik nota suara dari telefon
           </button>
           <input
             ref={fileRef}
@@ -237,10 +262,10 @@ export function ClipRecorder({
             tabIndex={-1}
           />
         </>
-      ) : null}
+      )}
 
       {error ? (
-        <p className="error-note pop" style={{ textAlign: "left", marginTop: 14 }}>
+        <p className="note note--error pop" style={{ marginTop: 12, padding: "10px 14px", fontSize: 14 }}>
           {error}
         </p>
       ) : null}
