@@ -1,8 +1,12 @@
 # Agak-Agak
 
 A Malaysian family recipe book. A child away from home asks "Mak, how do you cook
-this?". Mum answers by voice. Her words become a recipe card the child can use at
-the stove. Jom Bina entry.
+this?". Mum answers by voice. Jom Bina entry.
+
+**What is live:** asking (the Tanya Mak request), sharing the question over
+WhatsApp, recording Mum's voice (120 s max, or upload an existing voice note), and
+playing it back. The recipe card — Mum's words turned into steps you can use at
+the stove — is coming in the next slice.
 
 ## Repo layout
 

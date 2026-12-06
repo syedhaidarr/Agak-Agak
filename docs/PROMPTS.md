@@ -6,7 +6,7 @@ If ILMUcode cannot read the file, paste the sections the prompt names into the c
 Never paste a key into the chat. Type keys into `.env.local` yourself.
 
 Progress (tick when the checks pass):
-- [ ] Slice 1: ask, share, record, play
+- [x] Slice 1: ask, share, record, play
 - [ ] Slice 2: voice to text
 - [ ] Slice 3: recipe card
 - [ ] Slice 4: feel-words
