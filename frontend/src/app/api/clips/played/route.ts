@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireFamily } from "@/lib/api";
 import { getSupabase } from "@/lib/db";
+import { findFamilyClip } from "@/lib/clip";
 
 // POST /api/clips/played — mark the clip uploaded once the browser's
 // direct upload to Supabase Storage has succeeded.
@@ -19,11 +20,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "clip_id is required" }, { status: 400 });
   }
 
-  const { data: clip } = await getSupabase()
-    .from("clips")
-    .select("id, audio_path")
-    .eq("id", body.clip_id)
-    .maybeSingle();
+  // Only clips in this family's recipes (join through recipe_id).
+  const clip = await findFamilyClip(getSupabase(), body.clip_id, family.family.id);
   if (!clip) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }

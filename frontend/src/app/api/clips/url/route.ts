@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireFamily } from "@/lib/api";
 import { getSupabase } from "@/lib/db";
+import { findFamilyClip } from "@/lib/clip";
 import { createClipsDownloadUrl } from "@/lib/storage";
 
 // GET /api/clips/url?code=..&clip=.. — a signed playback URL that expires.
@@ -15,13 +16,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "clip is required" }, { status: 400 });
   }
 
-  // Only clips in this family's recipes.
-  const { data: clip } = await getSupabase()
-    .from("clips")
-    .select("id, audio_path, status")
-    .eq("id", clipId)
-    .in("status", ["uploaded", "audio_only"])
-    .maybeSingle();
+  // Only clips in this family's recipes (join through recipe_id).
+  const clip = await findFamilyClip(
+    getSupabase(),
+    clipId,
+    family.family.id,
+    ["uploaded", "audio_only"]
+  );
   if (!clip || !clip.audio_path) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
