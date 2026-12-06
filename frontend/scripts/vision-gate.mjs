@@ -23,7 +23,9 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const frontend = join(here, "..");
-const gateDir = join(frontend, "gate-b");
+// Photo dir: 2nd arg (default gate-b). Usage:
+//   node scripts/vision-gate.mjs [model] [photoDir]
+const gateDir = join(frontend, process.argv[3] || "gate-b");
 const STAGES = ["belum", "dah", "terlebih"];
 
 const SYSTEM_PROMPT = `You compare photos of a cooking pot for one family. The mother has judged the reference photos. Judge the last photo by HER standard, not a general one. Reply in JSON only: {"verdict": "belum" | "dah" | "terlebih" | "tak_pasti", "sebab": "<Bahasa Melayu, at most 20 words, only what is visible: colour, oil, texture, bubbles>"}. Never give minutes, grams or temperatures. If the photo is blurry, steamed over, or not a pot, answer tak_pasti.`;

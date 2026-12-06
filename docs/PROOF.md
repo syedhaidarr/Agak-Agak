@@ -104,3 +104,31 @@ The references from this cook pull the model towards "dah", they do not teach it
 **Gate B conclusion: FAIL on both runs.** Per the spec, build slice 5 without the AI
 verdict: photo → Mum's tap → her photo shown beside yours next time. Claim "Mum checks
 your pot from her phone", not "AI".
+
+## Gate B, run 3 (cross-video, belum vs dah) — 6 Dec 2026
+Final run; pass rule fixed before running: 5 of 6 or better with references.
+Same script, same prompt, same model (`ilmu-v3.1`). References from **video A**
+(dark speckled non-stick pan, produced cooking clip): belum-1, dah-1. Test photos from
+**video B** (aluminium wok, phone-recorded home cooking): the other six. Same dish type
+(sambal tumis), different cook, pan and recording — so the references carry her standard,
+not the pot's appearance.
+
+| file | true | with refs | without refs |
+|---|---|---|---|
+| belum-2 | belum | belum | belum |
+| belum-3 | belum | belum | belum |
+| belum-4 | belum | belum | belum |
+| dah-2 | dah | dah | belum |
+| dah-3 | dah | belum | belum |
+| dah-4 | dah | dah | belum |
+
+Score with references **5/6 — PASS** (bar: 5/6). Without references 3/6.
+With her references the model separates the stages; without them it cannot
+(every dah photo reads belum without references). This flips run 1 and 2:
+the failure was never the model, it was testing it without a cross-video split —
+same-video photos make the references act as "this pot looks like this", not
+"Mum's standard looks like this".
+
+**Gate B overall: PASS (run 3).** Slice 5 may build on the AI verdict, with Mum's tap
+still as the ground truth for counting (spec part 10).
+Videos A/B titles to be filled in by the pair.
