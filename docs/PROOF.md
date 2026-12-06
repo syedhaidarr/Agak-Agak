@@ -68,3 +68,39 @@ Write down her answer to each of the four. A "no" to 2 means her voice stays out
 - Questions answered by her own sentence, out of questions asked.
 
 These go into the Project Description and the last line of the video.
+
+## Gate B, run 1 (full: belum / dah / terlebih) — 6 Dec 2026
+Script: `frontend/scripts/vision-gate.mjs`, photos in `frontend/gate-b/` (gitignored).
+References: belum-1, dah-1, terlebih-1. Tests: the other six. Model `ilmu-v3.1`.
+JSON mode (`response_format json_object`) accepted together with images; no refusals, no stitching needed.
+
+| file | true | with refs | without refs |
+|---|---|---|---|
+| belum-2 | belum | belum | belum |
+| belum-3 | belum | belum | belum |
+| dah-2 | dah | dah | dah |
+| dah-3 | dah | dah | belum |
+| terlebih-2 | terlebih | dah | belum |
+| terlebih-3 | terlebih | dah | belum |
+
+Score with references 4/6, without 3/6. **FAIL** (pass = 5/6 with refs and better than without).
+Every miss is at the turning point: dah vs terlebih.
+
+## Gate B, run 2 (belum vs dah only) — 6 Dec 2026
+Same script and model (`ilmu-v3.1`), no terlebih photos. References: belum-1, dah-1.
+Tests: the other four. Pass bar scaled from the spec's "5 of 6 with references" = all 4.
+
+| file | true | with refs | without refs |
+|---|---|---|---|
+| belum-2 | belum | dah | belum |
+| belum-3 | belum | dah | belum |
+| dah-2 | dah | dah | dah |
+| dah-3 | dah | dah | belum |
+
+Score with references 2/4, without references 3/4. **FAIL** — worse: with the references
+the model calls both belum photos dah, while without them it reads them correctly.
+The references from this cook pull the model towards "dah", they do not teach it her standard.
+
+**Gate B conclusion: FAIL on both runs.** Per the spec, build slice 5 without the AI
+verdict: photo → Mum's tap → her photo shown beside yours next time. Claim "Mum checks
+your pot from her phone", not "AI".
