@@ -35,7 +35,7 @@ export function RequestScreen({
   if (identity === undefined) {
     return (
       <main className="page">
-        <p className="muted">Buka…</p>
+        <p className="muted pulse">buka…</p>
       </main>
     );
   }
@@ -47,13 +47,10 @@ export function RequestScreen({
           <Wordmark />
         </header>
         <p className="small-caps" style={{ textAlign: "center", margin: "0 0 8px" }}>
-          Anak nak belajar
+          anak nak belajar
         </p>
-        <h2 className="dish-title" style={{ textAlign: "center" }}>{recipe.title}</h2>
+        <h2 className="dish-title rise" style={{ textAlign: "center" }}>{recipe.title}</h2>
         <hr className="rule" />
-        <p className="muted" style={{ textAlign: "center", marginBottom: 24 }}>
-          Untuk rakam jawapan, beritahu kami siapa anda:
-        </p>
         <RoleGate onReady={setIdentity} />
       </main>
     );
@@ -62,7 +59,7 @@ export function RequestScreen({
   const isMak = identity.role === "mak";
   const origin = appUrl || (typeof window !== "undefined" ? window.location.origin : "");
   const link = `${origin}/f/${code}/r/${recipe.id}`;
-  const shareMessage = `Anak nak belajar: ${recipe.title}. Jawab guna suara kat sini: ${link}`;
+  const shareMessage = `anak nak belajar: ${recipe.title}. jawab guna suara kat sini: ${link}`;
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
 
   return (
@@ -73,7 +70,7 @@ export function RequestScreen({
           className="muted"
           style={{ textDecoration: "none", color: "inherit", display: "inline-flex", minHeight: 44, alignItems: "center" }}
         >
-          ← Buku
+          ← buku
         </a>
         <Wordmark small />
         <button
@@ -92,13 +89,13 @@ export function RequestScreen({
             textUnderlineOffset: 3,
           }}
         >
-          Bukan {identity.role === "mak" ? "Mak" : "anak"}? Tukar
+          tukar
         </button>
       </header>
       <hr className="rule rule--strong" />
 
-      <section>
-        <p className="small-caps">Anak nak belajar</p>
+      <section className="rise">
+        <p className="small-caps">anak nak belajar</p>
         <h2 className="dish-title" style={{ margin: "4px 0 8px" }}>{recipe.title}</h2>
         {recipe.ask_note ? (
           <p className="muted" style={{ fontStyle: "italic", margin: "0 0 6px" }}>
@@ -107,7 +104,7 @@ export function RequestScreen({
         ) : null}
         {recipe.asked_by ? (
           <p className="muted" style={{ margin: 0 }}>
-            ditanya oleh {recipe.asked_by} · {formatDistanceToNow(recipe.created_at)}
+            {recipe.asked_by} · {formatDistanceToNow(recipe.created_at)}
           </p>
         ) : null}
       </section>
@@ -115,7 +112,7 @@ export function RequestScreen({
       <hr className="rule" />
 
       {isMak ? (
-        <section aria-labelledby="answer-heading">
+        <section aria-labelledby="answer-heading" className="rise-d1">
           <ClipRecorder
             code={code}
             recipeId={recipe.id}
@@ -125,7 +122,7 @@ export function RequestScreen({
                 {
                   id: saved.clipId,
                   recipe_id: recipe.id,
-                  audio_path: "",
+                  audio_path: null,
                   mime: "",
                   seconds: null,
                   transcript: null,
@@ -137,39 +134,32 @@ export function RequestScreen({
           />
         </section>
       ) : (
-        <section aria-labelledby="waiting-answer" className="pending-note">
+        <section aria-labelledby="waiting-answer" className="pending-note rise-d1">
           <p id="waiting-answer" style={{ margin: 0, fontWeight: 500 }}>
-            {savedClips.length === 0
-              ? "Menunggu jawapan Mak. Hantar pautan ini padanya:"
-              : "Mak dah jawab. Dengar di bawah."}
+            {savedClips.length === 0 ? "menunggu mak" : "mak dah jawab"}
           </p>
           {savedClips.length === 0 ? (
             <a className="btn btn--primary" href={whatsappHref} target="_blank" rel="noreferrer" style={{ marginTop: 10 }}>
-              Hantar pada Mak di WhatsApp
+              hantar pada mak
             </a>
           ) : null}
         </section>
       )}
 
       {savedClips.length > 0 ? (
-        <section aria-labelledby="clips-heading" style={{ marginTop: 24 }}>
+        <section aria-labelledby="clips-heading" className="rise-d2" style={{ marginTop: 24 }}>
           <h3 id="clips-heading" className="small-caps">
-            Suara {isMak ? "Mak (anda)" : "Mak"}
+            suara mak
           </h3>
           {savedClips.map((clip, i) => (
             <div className="panel" key={clip.id} style={{ marginBottom: 12 }}>
               <ClipPlayer
                 code={code}
                 clipId={clip.id}
-                label={`Klip ${i + 1}${clip.seconds ? ` · ${clip.seconds}s` : ""}`}
+                label={`klip ${i + 1}${clip.seconds ? ` · ${clip.seconds}s` : ""}`}
               />
             </div>
           ))}
-          {isMak ? (
-            <p className="muted" style={{ marginTop: 0 }}>
-              Boleh tambah klip lagi bila-bila masa — setiap rakaman disimpan.
-            </p>
-          ) : null}
         </section>
       ) : null}
     </main>

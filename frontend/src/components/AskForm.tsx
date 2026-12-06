@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-// The child's one-line request: "Mak, sambal tumis tu macam mana?"
+// the child's one-line request: "mak, sambal tumis tu macam mana?"
 export function AskForm({
   code,
   nickname,
@@ -20,7 +20,7 @@ export function AskForm({
   async function submit() {
     const title = dish.trim();
     if (!title) {
-      setError("Tulis satu lauk yang nak ditanya.");
+      setError("tulis satu lauk");
       return;
     }
     setBusy(true);
@@ -33,24 +33,24 @@ export function AskForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Tak dapat simpan soalan.");
+        setError(data.error ?? "tak dapat simpan");
         return;
       }
       onCreated(data.recipe.id, data.recipe.title);
     } catch {
-      setError("Tak dapat hubungi server. Cuba lagi.");
+      setError("tiada sambungan");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="panel">
+    <div className="panel rise">
       <p className="small-caps" style={{ margin: "0 0 6px" }}>
-        Tanya Mak
+        tanya mak
       </p>
       <label className="field" htmlFor="dish">
-        <span className="field__label">Mak, macam mana masak…</span>
+        <span className="field__label">mak, macam mana masak…</span>
         <input
           id="dish"
           className="field__input"
@@ -59,29 +59,29 @@ export function AskForm({
             setDish(e.target.value);
             setError("");
           }}
-          placeholder="contoh: sambal tumis"
+          placeholder="sambal tumis"
           maxLength={120}
         />
       </label>
       <label className="field" htmlFor="note">
-        <span className="field__label">Nota kecil (pilihan)</span>
+        <span className="field__label">nota</span>
         <textarea
           id="note"
           className="field__input"
           rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="contoh: yang macam raya lepas tu, banyak sikit cili"
+          placeholder="yang macam raya lepas tu"
           maxLength={280}
         />
       </label>
       {error ? (
-        <p className="error-note" style={{ marginTop: 0 }}>
+        <p className="error-note pop" style={{ marginTop: 0 }}>
           {error}
         </p>
       ) : null}
       <button type="button" className="btn btn--primary btn--block" onClick={submit} disabled={busy}>
-        {busy ? "Simpan…" : "Hantar pada Mak"}
+        {busy ? "hantar…" : "hantar pada mak"}
       </button>
     </div>
   );

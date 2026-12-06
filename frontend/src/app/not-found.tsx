@@ -1,6 +1,6 @@
 import { Wordmark } from "@/components/Wordmark";
 
-// A wrong family code or request id shows nothing but this quiet page.
+// a wrong family code or request id shows nothing but this quiet page.
 export default function NotFound() {
   return (
     <main className="page">
@@ -8,11 +8,11 @@ export default function NotFound() {
         <Wordmark />
       </header>
       <hr className="rule" />
-      <p style={{ fontFamily: "var(--font-serif)", fontSize: 22, textAlign: "center" }}>
-        Tiada buku di sini.
+      <p className="rise" style={{ fontSize: 22, fontWeight: 600, textAlign: "center" }}>
+        tiada buku di sini
       </p>
       <p className="muted" style={{ textAlign: "center" }}>
-        Semak semula pautan yang diberikan.
+        semak pautan
       </p>
     </main>
   );

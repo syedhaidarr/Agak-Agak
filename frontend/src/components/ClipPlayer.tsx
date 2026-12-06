@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Plays a saved clip through a signed URL fetched on demand.
+// plays a saved clip through a signed url fetched on demand.
 export function ClipPlayer({
   code,
   clipId,
@@ -25,7 +25,7 @@ export function ClipPlayer({
         const data = await res.json();
         if (!alive) return;
         if (!res.ok) {
-          setError(data.error ?? "Tak dapat buka rakaman.");
+          setError(data.error ?? "tak dapat buka rakaman");
           setLoading(false);
           return;
         }
@@ -33,7 +33,7 @@ export function ClipPlayer({
         setLoading(false);
       } catch {
         if (alive) {
-          setError("Tak dapat buka rakaman. Semak sambungan dan muat semula halaman.");
+          setError("tiada sambungan");
           setLoading(false);
         }
       }
@@ -48,8 +48,8 @@ export function ClipPlayer({
       <p className="small-caps" style={{ margin: "0 0 4px" }}>
         {label}
       </p>
-      {loading ? <p className="muted" style={{ margin: 0 }}>Sedia untuk main…</p> : null}
-      {error ? <p className="error-note" style={{ margin: 0 }}>{error}</p> : null}
+      {loading ? <p className="muted pulse" style={{ margin: 0 }}>loading…</p> : null}
+      {error ? <p className="error-note pop" style={{ margin: 0 }}>{error}</p> : null}
       {url ? (
         <audio controls preload="none" src={url} ref={audioRef} style={{ width: "100%" }}>
           <track kind="captions" />

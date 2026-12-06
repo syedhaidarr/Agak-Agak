@@ -6,10 +6,9 @@ import { RoleGate } from "./RoleGate";
 import { AskForm } from "./AskForm";
 import { Wordmark } from "./Wordmark";
 import type { RecipeWithClips } from "@/lib/queries";
-import { formatDistanceToNow } from "@/lib/time";
 
 function statusLabel(recipe: RecipeWithClips): string {
-  return recipe.status === "answered" ? "Dah dijawab" : "Menunggu Mak";
+  return recipe.status === "answered" ? "dah dijawab" : "menunggu mak";
 }
 
 export function FamilyBook({
@@ -30,7 +29,7 @@ export function FamilyBook({
   if (identity === undefined) {
     return (
       <main className="page">
-        <p className="muted">Buka buku…</p>
+        <p className="muted pulse">buka buku…</p>
       </main>
     );
   }
@@ -58,7 +57,7 @@ export function FamilyBook({
       <header style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
         <Wordmark small />
         <p className="muted" style={{ margin: 0, flex: 1 }}>
-          {identity.role === "mak" ? `Selamat datang, ${identity.nickname}` : `Hai, ${identity.nickname}`}
+          {identity.nickname}
         </p>
         <button
           type="button"
@@ -75,25 +74,25 @@ export function FamilyBook({
             textUnderlineOffset: 3,
           }}
         >
-          Bukan {identity.role === "mak" ? "Mak" : "anak"}? Tukar
+          tukar
         </button>
       </header>
 
       <hr className="rule rule--strong" />
 
       {identity.role === "mak" ? (
-        <section aria-labelledby="waiting-heading" style={{ marginBottom: 24 }}>
+        <section aria-labelledby="waiting-heading" className="rise" style={{ marginBottom: 24 }}>
           <h2 id="waiting-heading" className="small-caps">
-            Menunggu jawapan Mak
+            menunggu mak
           </h2>
           {waiting.length === 0 ? (
-            <p className="muted">Tiada soalan lagi. Tenang dulu.</p>
+            <p className="muted">tiada soalan</p>
           ) : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {waiting.map((recipe) => (
                 <li key={recipe.id} style={{ marginBottom: 12 }}>
                   <a className="btn btn--primary" href={`/f/${code}/r/${recipe.id}`}>
-                    Jawab: {recipe.title}
+                    jawab: {recipe.title}
                   </a>
                 </li>
               ))}
@@ -101,14 +100,14 @@ export function FamilyBook({
           )}
         </section>
       ) : (
-        <section aria-labelledby="ask-heading" style={{ marginBottom: 24 }}>
+        <section aria-labelledby="ask-heading" className="rise" style={{ marginBottom: 24 }}>
           <AskForm
             code={code}
             nickname={identity.nickname}
             onCreated={(recipeId, title) => {
               const origin = requestLink || window.location.origin;
               const url = `${origin}/f/${code}/r/${recipeId}`;
-              const message = `Mak, macam mana masak ${title}? Boleh jawab guna suara kat sini: ${url}`;
+              const message = `mak, macam mana masak ${title}? jawab guna suara kat sini: ${url}`;
               window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
               window.location.href = `/f/${code}/r/${recipeId}`;
             }}
@@ -118,30 +117,19 @@ export function FamilyBook({
 
       <hr className="rule" />
 
-      <section aria-labelledby="contents-heading">
+      <section aria-labelledby="contents-heading" className="rise-d1">
         <h2 id="contents-heading" className="small-caps">
-          Isi buku
+          isi buku
         </h2>
         {recipes.length === 0 ? (
           <div className="empty-book" style={{ textAlign: "center", padding: "28px 0" }}>
-            <p
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: 22,
-                lineHeight: 1.3,
-                margin: "0 0 8px",
-              }}
-            >
-              Buku ni kosong lagi.
+            <p style={{ fontSize: 21, fontWeight: 600, margin: "0 0 8px" }}>
+              buku ni kosong
             </p>
             {identity.role === "anak" ? (
-              <p className="muted">
-                Tanya Mak satu lauk di atas, dan halaman ini akan diisi dengan resipinya.
-              </p>
+              <p className="muted">tanya mak satu lauk di atas</p>
             ) : (
-              <p className="muted">
-                Bila anak tanya, soalannya akan muncul di sini untuk Mak jawab dengan suara.
-              </p>
+              <p className="muted">bila anak tanya, soalannya muncul di sini</p>
             )}
           </div>
         ) : (
@@ -163,11 +151,11 @@ export function FamilyBook({
             ))}
           </ul>
         )}
-        <p className="muted" style={{ textAlign: "right", marginTop: 8 }}>
-          {recipes.length === 0
-            ? ""
-            : `${recipes.filter((r) => r.status === "answered").length} dijawab · ${waiting.length} menunggu`}
-        </p>
+        {recipes.length > 0 ? (
+          <p className="muted" style={{ textAlign: "right", marginTop: 8 }}>
+            {recipes.filter((r) => r.status === "answered").length} dijawab · {waiting.length} menunggu
+          </p>
+        ) : null}
       </section>
     </main>
   );

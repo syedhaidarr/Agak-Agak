@@ -16,7 +16,7 @@ export default async function RequestPage({
     return (
       <main className="page">
         <p className="error-note">
-          Supabase belum dikonfigurasi pada server ini. Lihat README untuk persediaan.
+          supabase belum dikonfigurasi — rujuk frontend/readme
         </p>
       </main>
     );

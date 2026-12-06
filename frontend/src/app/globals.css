@@ -1,6 +1,6 @@
-/* Agak-Agak — a family recipe notebook.
-   Warm rice-paper ivory, kopi ink, sambal red, pandan green.
-   Hierarchy comes from type, spacing and fine rules. */
+/* agak-agak — a family recipe notebook.
+   warm rice-paper ivory, kopi ink, sambal red, pandan green.
+   apple system font everywhere, everything lowercase, quick smooth motion. */
 
 :root {
   --paper: #faf6ec;
@@ -9,12 +9,13 @@
   --ink-soft: #6b5f52;
   --sambal: #a33526;
   --sambal-deep: #8a2a1d;
+  --sambal-wash: #f6e5e0;
   --pandan: #315b43;
   --rule: #d8cdb4;
-  --focus: #a33526;
 
-  --font-serif: var(--font-serif, Georgia, serif);
-  --font-sans: var(--font-sans, system-ui, sans-serif);
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
 }
 
 * {
@@ -29,25 +30,24 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-transform: lowercase;
 }
 
 /* ---------- wordmark ---------- */
 
 .wordmark {
-  font-family: var(--font-serif);
+  font-family: var(--font);
   font-weight: 700;
+  font-size: 22px;
   letter-spacing: -0.02em;
-  line-height: 1.05;
   margin: 0;
 }
 .wordmark .word-squiggle {
   color: var(--sambal);
-  font-style: italic;
-  font-weight: 600;
 }
 
 /* ---------- shell ---------- */
@@ -63,28 +63,11 @@ body {
 
 /* ---------- type ---------- */
 
-.book-title {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
 .dish-title {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: 34px;
+  font-weight: 700;
+  font-size: 32px;
   line-height: 1.12;
-  letter-spacing: -0.012em;
-  margin: 0;
-  overflow-wrap: break-word;
-}
-.question-lead {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 26px;
-  line-height: 1.28;
+  letter-spacing: -0.02em;
   margin: 0;
   overflow-wrap: break-word;
 }
@@ -93,11 +76,9 @@ body {
   font-size: 14px;
 }
 .small-caps {
-  font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   color: var(--ink-soft);
 }
 
@@ -112,14 +93,70 @@ body {
   border-top: 2px solid var(--ink);
 }
 
+/* ---------- motion ---------- */
+
+/* quick, short, physical: elements react the moment you touch them
+   and settle fast. nothing loops longer than a heartbeat. */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.rise {
+  animation: rise-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise-d1 {
+  animation: rise-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+}
+.rise-d2 {
+  animation: rise-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+}
+.pop {
+  animation: pop-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pulse {
+  animation: soft-pulse 1.4s ease-in-out infinite;
+}
+
 /* ---------- buttons ---------- */
 
 button,
 .btn {
-  font-family: var(--font-sans);
+  font-family: var(--font);
   font-size: 16px;
   min-height: 44px;
-  border-radius: 3px;
+  border-radius: 12px;
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
@@ -129,14 +166,25 @@ button,
   align-items: center;
   justify-content: center;
   gap: 8px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+button:not(:disabled):active,
+.btn:not(:disabled):active {
+  transform: scale(0.97);
 }
 .btn--primary {
   background: var(--sambal);
   border-color: var(--sambal-deep);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(41, 35, 30, 0.18);
 }
-.btn--primary:hover {
+.btn--primary:not(:disabled):hover {
   background: var(--sambal-deep);
 }
 .btn--quiet {
@@ -147,8 +195,8 @@ button,
   width: 100%;
 }
 .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* red-pencil underline: only for tappable feel-words */
@@ -166,13 +214,14 @@ button,
   text-decoration-color: var(--sambal);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+  transition: background-color 130ms ease;
 }
 .feel-word:hover {
-  background: #f6e5e0;
+  background: var(--sambal-wash);
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--sambal);
   outline-offset: 2px;
 }
 
@@ -184,32 +233,35 @@ button,
 }
 .field__label {
   display: block;
-  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 14px;
   margin-bottom: 6px;
 }
 .field__input {
-  font-family: var(--font-serif);
-  font-size: 19px;
+  font-family: var(--font);
+  font-size: 17px;
   line-height: 1.4;
   width: 100%;
   padding: 12px 14px;
-  border: 0;
-  border-bottom: 2px solid var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
   background: #fffdf6;
   color: var(--ink);
-  border-radius: 2px 2px 0 0;
   min-height: 44px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 .field__input:focus {
-  outline: 3px solid var(--focus);
-  outline-offset: 0;
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--sambal-wash);
+}
+.field__input::placeholder {
+  color: #b3a894;
 }
 textarea.field__input {
   resize: vertical;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
 }
 
 /* ---------- cookbook contents ---------- */
@@ -220,52 +272,55 @@ textarea.field__input {
   padding: 0;
 }
 .contents li + li {
-  border-top: 1px solid var(--rule);
-  border-style: dotted;
+  border-top: 1px dotted var(--rule);
 }
 .contents__row {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  padding: 16px 4px;
+  padding: 16px 6px;
   width: 100%;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
   min-height: 44px;
-  border-radius: 0;
+  border-radius: 8px;
   font-family: inherit;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.contents__row:active {
+  background: var(--paper-deep);
 }
 .contents__name {
   flex: 1;
-  font-family: var(--font-serif);
-  font-size: 21px;
   font-weight: 600;
+  font-size: 19px;
   line-height: 1.25;
   color: var(--ink);
   overflow-wrap: break-word;
 }
 .contents__status {
   flex-shrink: 0;
-  font-family: var(--font-sans);
   font-size: 13px;
   white-space: nowrap;
 }
 .status--asked {
   color: var(--sambal);
-  font-weight: 700;
+  font-weight: 600;
 }
 .status--answered {
   color: var(--pandan);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* status that does not rely on colour alone */
 .status-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   margin-right: 6px;
   vertical-align: baseline;
@@ -291,7 +346,7 @@ textarea.field__input {
 .panel {
   background: #fffdf6;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 16px;
   padding: 16px;
 }
 
@@ -301,7 +356,7 @@ textarea.field__input {
   border-left: 3px solid var(--sambal);
   background: #fdf1ec;
   padding: 12px 14px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 12px 12px 0;
 }
 
 .error-note {
@@ -309,7 +364,7 @@ textarea.field__input {
   background: #fdf1ec;
   color: var(--sambal-deep);
   padding: 12px 14px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 12px 12px 0;
 }
 
 /* ---------- desktop open book ---------- */
@@ -322,5 +377,17 @@ textarea.field__input {
   }
   .open-book__spine {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

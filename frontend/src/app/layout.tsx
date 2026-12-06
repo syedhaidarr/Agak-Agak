@@ -1,25 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Spectral, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const spectral = Spectral({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Agak-Agak",
-  description: "Mum's recipe, in Mum's words. Agak-Agak keeps her agak-agak instead of guessing it.",
+  title: "agak-agak",
+  description: "mum's recipe, in mum's words. agak-agak keeps her agak-agak instead of guessing it.",
 };
 
 export const viewport: Viewport = {
@@ -30,7 +14,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ms" className={`${spectral.variable} ${dmSans.variable}`}>
+    <html lang="ms">
       <body>{children}</body>
     </html>
   );
